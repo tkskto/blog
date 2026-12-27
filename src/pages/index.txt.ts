@@ -1,4 +1,5 @@
 import type {Ai} from '@cloudflare/workers-types';
+import sanitizeHtml from 'sanitize-html';
 
 interface Env {
     AI: Ai
@@ -39,17 +40,32 @@ export async function GET(context) {
             max_num_results: 1,
         });
 
+        // The browser only inserts the sanitized JSON representation into the document.
+        if (context.url.searchParams.get('format') === 'json') {
+            return Response.json({
+                html: sanitizeHtml(response, {
+                    allowedTags: ['h2','h3','h4','h5','h6','p','ul','ol','li','strong','em','code','pre','blockquote','br','hr'],
+                    allowedAttributes: {},
+                    allowProtocolRelative: false,
+                }),
+            }, {
+                headers: { 'Cache-Control': 'no-store' },
+            });
+        }
+
         return new Response(response, {
             status: 200,
             statusText: 'OK',
             headers: {
                 'Content-Type': 'text/plain',
+                'Cache-Control': 'no-store',
             },
         });
     } catch (error) {
         return new Response('AIによる記事生成に失敗しました', {
             status: 500,
             statusText: 'NG',
+            headers: { 'Cache-Control': 'no-store' },
         });
     }
 }

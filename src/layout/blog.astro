@@ -25,7 +25,11 @@ const url = `https://tkskto.me/${pageTitle}/`;
     <meta property="og:site_name" content="So What!?">
     <meta name="twitter:creator" content="@tkskto">
     <script is:inline>
-        navigator.serviceWorker.register('/sw.js');
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('/sw.js').catch((error) => {
+                console.warn('Service Worker registration failed:', error);
+            });
+        }
     </script>
     <script is:inline async src="https://www.googletagmanager.com/gtag/js?id=G-18FD7QTMFP" />
     <!-- Cloudflare Web Analytics -->
